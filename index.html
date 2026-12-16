@@ -16,7 +16,12 @@ ul{list-style:none;padding:0}li{display:flex;align-items:center;gap:.6rem;paddin
 #chatlog{min-height:220px}.msg{background:#f6ecdd;border-radius:14px;padding:.7rem;margin:.5rem 0}.msg.me{background:#dcf8c6;text-align:right}
 small{color:#7a6558}.total{font-size:1.3rem;font-weight:800}
 </style></head><body>
-<header><h1>🏠 Nuestra Casa</h1><p>Maite, familia y Rincón 3D &amp; Láser, todo en un sitio</p></header>
+<div id="login" style="position:fixed;inset:0;background:#faf6f0;z-index:50;display:flex;align-items:center;justify-content:center;padding:1rem">
+<div class="card" style="max-width:380px;width:100%;text-align:center"><h1>🏠 Nuestra Casa</h1><p>Entra con la misma cuenta del panel de pedidos.</p>
+<input id="lgMail" type="email" placeholder="Correo" style="width:100%;margin:.4rem 0">
+<input id="lgPass" type="password" placeholder="Contraseña" style="width:100%;margin:.4rem 0">
+<button class="act" style="width:100%" onclick="entrar()">Entrar</button><p id="lgError" style="color:#b00"></p></div></div>
+<header><h1>🏠 Nuestra Casa</h1><p>Maite, familia y Rincón 3D &amp; Láser, todo en un sitio</p><button class="del" onclick="salir()">Salir</button></header>
 <nav id="nav"></nav><main>
 <section id="inicio"><div class="big">
 <a href="#" onclick="go('compra');return false">🛒<br>Lista de la compra</a>
@@ -69,7 +74,7 @@ const nav=document.getElementById('nav');
 tabs.forEach(([id,label])=>{const b=document.createElement('button');b.textContent=label;b.id='tab-'+id;b.onclick=()=>go(id);nav.appendChild(b)});
 function go(id){document.querySelectorAll('section').forEach(s=>s.classList.toggle('on',s.id===id));tabs.forEach(([t])=>document.getElementById('tab-'+t).classList.toggle('on',t===id));window.scrollTo(0,0)}
 let db=JSON.parse(localStorage.getItem('nuestraCasa')||'{"compra":[],"tareas":[],"eventos":[],"gastos":[],"notas":[]}');
-function save(){localStorage.setItem('nuestraCasa',JSON.stringify(db));render()}
+function save(){localStorage.setItem('nuestraCasa',JSON.stringify(db));render();if(window.__syncCasa)window.__syncCasa(db)}
 function item(texto,extra){return{text:texto,extra:extra||'',done:false}}
 function add(kind){const map={compra:'compraTxt',tareas:'tareaTxt',notas:'notaTxt'};const el=document.getElementById(map[kind]);if(!el.value.trim())return;
  db[kind].push(item(el.value.trim(),kind==='tareas'?document.getElementById('tareaQuien').value:''));el.value='';save()}
@@ -93,4 +98,19 @@ function sendChat(){const el=document.getElementById('chatTxt'),log=document.get
  save();log.innerHTML+=`<div class="msg">${r}</div>`;log.lastChild.scrollIntoView()}
 function calMode(m){const f=document.getElementById('calFrame');f.src=f.src.replace(/mode=[A-Z]+/,'mode='+m)}
 go('inicio');render();
+</script><script type="module">
+import {initializeApp} from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js';
+import {getAuth,signInWithEmailAndPassword,onAuthStateChanged,signOut} from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
+import {getFirestore,doc,setDoc,onSnapshot} from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
+const firebaseConfig={apiKey:"AIzaSyAukkMTzqT-nXKae-rn7HOj2p7k4z2C8ck",authDomain:"clientes-739cc.firebaseapp.com",projectId:"clientes-739cc",storageBucket:"clientes-739cc.firebasestorage.app",messagingSenderId:"340985540882",appId:"1:340985540882:web:217c51a3c4d5cf1a9003cb"};
+const app=initializeApp(firebaseConfig),auth=getAuth(app),fs=getFirestore(app);
+let uid=null,applying=false;
+window.entrar=async()=>{try{await signInWithEmailAndPassword(auth,document.getElementById('lgMail').value.trim(),document.getElementById('lgPass').value)}catch(e){document.getElementById('lgError').textContent='Correo o contraseña no válidos.'}};
+window.salir=()=>signOut(auth);
+window.__syncCasa=(data)=>{if(uid&&!applying)setDoc(doc(fs,'usuarios',uid),{casa:data},{merge:true}).catch(()=>{})};
+onAuthStateChanged(auth,user=>{
+ document.getElementById('login').style.display=user?'none':'flex';
+ uid=user?user.uid:null;
+ if(user){onSnapshot(doc(fs,'usuarios',uid),snap=>{const c=snap.data()&&snap.data().casa;if(c){applying=true;db=Object.assign({compra:[],tareas:[],eventos:[],gastos:[],notas:[]},c);localStorage.setItem('nuestraCasa',JSON.stringify(db));render();applying=false}})}
+});
 </script></body></html>
