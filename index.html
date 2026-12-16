@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Nuestra Casa · Rincón 3D & Láser</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;background:#faf6f0;color:#3a2e28}
+header{text-align:center;padding:1.6rem 1rem 1rem;background:linear-gradient(160deg,#fff7ea,#fdeeda)}h1{margin:.2rem 0;font-size:clamp(1.7rem,6vw,2.6rem)}header p{color:#7a6558}
+nav{position:sticky;top:0;background:#fffdf9;border-bottom:1px solid #eadfce;padding:.55rem;display:flex;gap:.4rem;overflow-x:auto;z-index:5}
+nav button{border:0;color:#8a5a33;font-weight:700;padding:.55rem .9rem;border-radius:999px;background:#f6ecdd;white-space:nowrap;cursor:pointer}
+nav button.on{background:#8a5a33;color:#fff}main{max-width:1000px;margin:auto;padding:1rem}section{display:none}section.on{display:block}
+.card{background:#fff;border:1px solid #eadfce;border-radius:18px;padding:1rem;margin:.8rem 0;box-shadow:0 2px 10px #0001}
+.row{display:flex;gap:.5rem;flex-wrap:wrap}input,select,textarea{flex:1;min-width:140px;padding:.75rem;border:1px solid #ddd;border-radius:12px;font-size:1rem}
+button.act{background:#25d366;color:#fff;border:0;font-weight:700;padding:.75rem 1.1rem;border-radius:12px;cursor:pointer}
+ul{list-style:none;padding:0}li{display:flex;align-items:center;gap:.6rem;padding:.65rem 0;border-bottom:1px solid #f0e6d8}li span{flex:1}.done span{text-decoration:line-through;color:#999}
+.del{background:#fee;border:0;border-radius:8px;padding:.35rem .6rem;cursor:pointer}.big{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:.8rem}
+.big a{background:#fff;border:1px solid #eadfce;border-radius:18px;padding:1.2rem;text-align:center;text-decoration:none;color:#3a2e28;font-weight:700;font-size:1.05rem}
+#chatlog{min-height:220px}.msg{background:#f6ecdd;border-radius:14px;padding:.7rem;margin:.5rem 0}.msg.me{background:#dcf8c6;text-align:right}
+small{color:#7a6558}.total{font-size:1.3rem;font-weight:800}
+</style></head><body>
+<header><h1>🏠 Nuestra Casa</h1><p>Maite, familia y Rincón 3D &amp; Láser, todo en un sitio</p></header>
+<nav id="nav"></nav><main>
+<section id="inicio"><div class="big">
+<a href="#" onclick="go('compra');return false">🛒<br>Lista de la compra</a>
+<a href="#" onclick="go('tareas');return false">✅<br>Tareas</a>
+<a href="#" onclick="go('calendario');return false">📅<br>Calendario</a>
+<a href="#" onclick="go('gastos');return false">💶<br>Gastos</a>
+<a href="#" onclick="go('pedidos');return false">🎁<br>Pedidos</a>
+<a href="#" onclick="go('chat');return false">💬<br>Preguntar</a></div>
+<div class="card"><h2>Hoy en casa</h2><p id="resumen"></p></div></section>
+
+<section id="compra"><div class="card"><h2>🛒 Lista de la compra</h2>
+<div class="row"><input id="compraTxt" placeholder="Ej.: leche, pan, filamento blanco"><button class="act" onclick="add('compra')">Añadir</button></div>
+<ul id="compraList"></ul><small>Marca lo comprado y bórralo cuando quieras.</small></div></section>
+
+<section id="tareas"><div class="card"><h2>✅ Tareas de casa y niños</h2>
+<div class="row"><input id="tareaTxt" placeholder="Ej.: deberes, sacar la basura"><select id="tareaQuien"><option>Maite</option><option>Papá</option><option>Niños</option><option>Todos</option></select><button class="act" onclick="add('tareas')">Añadir</button></div>
+<ul id="tareasList"></ul></div></section>
+
+<section id="calendario"><div class="card"><h2>📅 Calendario familiar</h2>
+<p>Vuestro calendario de Google, con las clases, médicos y cosas de los niños. Se ve entrando con etiamm@gmail.com, isratb@gmail.com o rinconderecuerdosinfo@gmail.com.</p>
+<div class="row" style="margin:.6rem 0"><button class="act" onclick="calMode('MONTH')">📅 Por mes</button><button class="act" onclick="calMode('WEEK')">Semana</button><button class="act" onclick="calMode('AGENDA')">Lista</button></div>
+<iframe id="calFrame" src="https://calendar.google.com/calendar/embed?src=etiamm%40gmail.com&ctz=Europe%2FMadrid&mode=MONTH&showTitle=0&showPrint=0&showTabs=1&showCalendars=0" style="border:0;width:100%;height:560px;border-radius:14px" frameborder="0" scrolling="no" title="Calendario familiar"></iframe>
+<div class="row"><input id="eventoTxt" placeholder="Ej.: Inglés 15:30"><input id="eventoFecha" type="date"><button class="act" onclick="addEvento()">Añadir</button></div>
+<ul id="eventosList"></ul>
+<p><a href="https://calendar.google.com" target="_blank" rel="noopener">Abrir Google Calendar</a></p></div></section>
+
+<section id="gastos"><div class="card"><h2>💶 Gastos e ingresos</h2>
+<div class="row"><input id="gastoTxt" placeholder="Ej.: compra, filamento, pedido cobrado"><input id="gastoEur" type="number" step="0.01" placeholder="€"><button class="act" onclick="addGasto()">Añadir</button></div>
+<ul id="gastosList"></ul><p class="total" id="gastoTotal"></p><small>Pon el importe en negativo si es un gasto, por ejemplo -25.</small></div></section>
+
+<section id="pedidos"><div class="card"><h2>🎁 Rincón 3D &amp; Láser</h2><div class="big">
+<a href="https://etiamm-ctrl.github.io/clientes/" target="_blank" rel="noopener">👥<br>Clientes y pedidos</a>
+<a href="https://etiamm-ctrl.github.io/clientes/estanco.html" target="_blank" rel="noopener">🏪<br>Estanco</a>
+<a href="https://etiamm-ctrl.github.io/rincon3dylaser/" target="_blank" rel="noopener">🎁<br>Catálogo</a>
+<a href="https://www.instagram.com/rincon3dylaser" target="_blank" rel="noopener">📸<br>Instagram</a>
+</div><p><small>El panel de pedidos sigue siendo el de siempre, con su entrada. Desde aquí llegas en un toque.</small></p></div></section>
+
+<section id="notas"><div class="card"><h2>📝 Notas de la familia</h2>
+<div class="row"><input id="notaTxt" placeholder="Escribe una nota para todos"><button class="act" onclick="add('notas')">Guardar</button></div>
+<ul id="notasList"></ul></div></section>
+
+<section id="chat"><div class="card"><h2>💬 Preguntar</h2>
+<div id="chatlog"><div class="msg">Hola, Maite 😊 Escríbeme lo que necesites: «añade leche a la compra», «apunta un gasto de 20 €» o pregúntame por los pedidos.</div></div>
+<div class="row"><input id="chatTxt" placeholder="Escribe aquí..." onkeydown="if(event.key==='Enter')sendChat()"><button class="act" onclick="sendChat()">Enviar</button></div>
+<small>Primera versión: entiende órdenes de compra, tareas y gastos. La conexión completa con Muse se añade en la siguiente fase, de forma segura.</small></div></section>
+</main>
+<script>
+const tabs=[['inicio','🏠 Inicio'],['compra','🛒 Compra'],['tareas','✅ Tareas'],['calendario','📅 Calendario'],['gastos','💶 Gastos'],['pedidos','🎁 Pedidos'],['notas','📝 Notas'],['chat','💬 Preguntar']];
+const nav=document.getElementById('nav');
+tabs.forEach(([id,label])=>{const b=document.createElement('button');b.textContent=label;b.id='tab-'+id;b.onclick=()=>go(id);nav.appendChild(b)});
+function go(id){document.querySelectorAll('section').forEach(s=>s.classList.toggle('on',s.id===id));tabs.forEach(([t])=>document.getElementById('tab-'+t).classList.toggle('on',t===id));window.scrollTo(0,0)}
+let db=JSON.parse(localStorage.getItem('nuestraCasa')||'{"compra":[],"tareas":[],"eventos":[],"gastos":[],"notas":[]}');
+function save(){localStorage.setItem('nuestraCasa',JSON.stringify(db));render()}
+function item(texto,extra){return{text:texto,extra:extra||'',done:false}}
+function add(kind){const map={compra:'compraTxt',tareas:'tareaTxt',notas:'notaTxt'};const el=document.getElementById(map[kind]);if(!el.value.trim())return;
+ db[kind].push(item(el.value.trim(),kind==='tareas'?document.getElementById('tareaQuien').value:''));el.value='';save()}
+function addEvento(){const t=document.getElementById('eventoTxt'),f=document.getElementById('eventoFecha');if(!t.value.trim())return;db.eventos.push(item(t.value.trim(),f.value));t.value='';save()}
+function addGasto(){const t=document.getElementById('gastoTxt'),e=parseFloat(document.getElementById('gastoEur').value);if(!t.value.trim()||isNaN(e))return;db.gastos.push({text:t.value.trim(),eur:e});t.value='';document.getElementById('gastoEur').value='';save()}
+function toggle(kind,i){db[kind][i].done=!db[kind][i].done;save()}
+function del(kind,i){db[kind].splice(i,1);save()}
+function list(kind,el){document.getElementById(el).innerHTML=db[kind].map((x,i)=>`<li class="${x.done?'done':''}"><input type="checkbox" ${x.done?'checked':''} onchange="toggle('${kind}',${i})"><span>${x.text}${x.extra?' · '+x.extra:''}</span><button class="del" onclick="del('${kind}',${i})">Borrar</button></li>`).join('')||'<li><span>Nada por aquí todavía.</span></li>'}
+function render(){list('compra','compraList');list('tareas','tareasList');list('eventos','eventosList');list('notas','notasList');
+ document.getElementById('gastosList').innerHTML=db.gastos.map((x,i)=>`<li><span>${x.text}</span><b>${x.eur.toFixed(2).replace('.',',')} €</b><button class="del" onclick="del('gastos',${i})">Borrar</button></li>`).join('')||'<li><span>Sin movimientos.</span></li>';
+ const tot=db.gastos.reduce((a,x)=>a+x.eur,0);document.getElementById('gastoTotal').textContent='Balance: '+tot.toFixed(2).replace('.',',')+' €';
+ document.getElementById('resumen').textContent=`Compra pendiente: ${db.compra.filter(x=>!x.done).length} cosas · Tareas pendientes: ${db.tareas.filter(x=>!x.done).length} · Eventos apuntados: ${db.eventos.length}`;}
+function sendChat(){const el=document.getElementById('chatTxt'),log=document.getElementById('chatlog'),q=el.value.trim();if(!q)return;el.value='';
+ log.innerHTML+=`<div class="msg me">${q}</div>`;const low=q.toLowerCase();let r='';
+ let m=low.match(/añade (.+) a la compra/)||low.match(/apunta (.+) en la compra/);
+ if(m){db.compra.push(item(m[1]));r=`Hecho ✅ He añadido «${m[1]}» a la lista de la compra.`}
+ else if(m=low.match(/gasto de ([\d.,]+)/)){const e=-parseFloat(m[1].replace(',','.'));db.gastos.push({text:q,eur:e});r=`Hecho ✅ Gasto de ${m[1]} € apuntado.`}
+ else if(low.includes('pedido')){r='Tus pedidos están en tu panel, en la pestaña 🎁 Pedidos de esta app. Toca «Clientes y pedidos» y entras como siempre.'}
+ else if(low.includes('compra')){r='En la pestaña 🛒 Compra tienes la lista. También puedes decirme «añade leche a la compra».'}
+ else{r='Te he leído 😊 En esta primera versión sé añadir a la compra y apuntar gastos. Lo demás lo conectamos en la siguiente fase.'}
+ save();log.innerHTML+=`<div class="msg">${r}</div>`;log.lastChild.scrollIntoView()}
+function calMode(m){const f=document.getElementById('calFrame');f.src=f.src.replace(/mode=[A-Z]+/,'mode='+m)}
+go('inicio');render();
+</script></body></html>
